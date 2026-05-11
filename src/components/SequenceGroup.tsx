@@ -25,16 +25,26 @@ interface SequenceGroupProps {
 
 export function SequenceGroup({ sequence, onDownload, onDownloadSingle }: SequenceGroupProps) {
   const [expanded, setExpanded] = useState(false)
+
+  // Video-specific state
+  const isVideo = sequence.isVideo
+  const videoComplete = isVideo && sequence.videoStatus === 'done'
+  const videoConverting = isVideo && sequence.videoStatus === 'converting'
+  const videoError = isVideo && sequence.videoStatus === 'error'
   
   const completedCount = sequence.images.filter(img => img.status === 'done').length
   const totalCount = sequence.images.length
-  const progress = (completedCount / totalCount) * 100
-  const isComplete = completedCount === totalCount
-  const isConverting = sequence.images.some(img => img.status === 'converting')
+  const progress = isVideo
+    ? (sequence.videoProgress || 0) * 100
+    : totalCount > 0 ? (completedCount / totalCount) * 100 : 0
+  const isComplete = isVideo ? videoComplete : (totalCount > 0 && completedCount === totalCount)
+  const isConverting = isVideo ? videoConverting : sequence.images.some(img => img.status === 'converting')
   
-  const totalOriginal = sequence.images.reduce((sum, img) => sum + img.originalSize, 0)
-  const totalConverted = sequence.images.reduce((sum, img) => sum + (img.convertedSize || 0), 0)
-  const reduction = isComplete ? getPercentageReduction(totalOriginal, totalConverted) : 0
+  const totalOriginal = isVideo ? sequence.totalOriginalSize : sequence.images.reduce((sum, img) => sum + img.originalSize, 0)
+  const totalConverted = isVideo
+    ? (sequence.totalConvertedSize || sequence.images.reduce((sum, img) => sum + (img.convertedSize || 0), 0))
+    : sequence.images.reduce((sum, img) => sum + (img.convertedSize || 0), 0)
+  const reduction = isComplete && totalOriginal > 0 ? getPercentageReduction(totalOriginal, totalConverted) : 0
 
   return (
     <Card className={cn(
@@ -54,7 +64,12 @@ export function SequenceGroup({ sequence, onDownload, onDownloadSingle }: Sequen
             </CardTitle>
             
             <div className="flex items-center gap-2 mt-2 flex-wrap">
-              {sequence.isSequence ? (
+              {isVideo ? (
+                <Badge variant="secondary" className="text-xs flex items-center gap-1">
+                  <Film className="w-3 h-3" />
+                  Video
+                </Badge>
+              ) : sequence.isSequence ? (
                 <Badge variant="secondary" className="text-xs">
                   {en.results.sequence} • {totalCount} {en.results.images}
                 </Badge>
@@ -70,8 +85,15 @@ export function SequenceGroup({ sequence, onDownload, onDownloadSingle }: Sequen
                   {en.results.missingFrames}
                 </Badge>
               )}
+
+              {videoError && (
+                <Badge variant="destructive" className="text-xs flex items-center gap-1">
+                  <AlertTriangle className="w-3 h-3" />
+                  {sequence.videoError || 'Error'}
+                </Badge>
+              )}
               
-              {isComplete && (
+              {isComplete && reduction > 0 && (
                 <Badge variant="success" className="text-xs">
                   -{reduction}% {en.results.reduction}
                 </Badge>
@@ -100,11 +122,11 @@ export function SequenceGroup({ sequence, onDownload, onDownloadSingle }: Sequen
         </div>
         
         {/* Progress bar */}
-        {!isComplete && (
+        {!isComplete && !videoError && (
           <div className="mt-3">
             <Progress value={progress} className="h-1" />
             <p className="text-xs text-muted-foreground mt-1">
-              {completedCount} / {totalCount}
+              {isVideo ? (sequence.videoProgressMessage || 'Processing...') : `${completedCount} / ${totalCount}`}
             </p>
           </div>
         )}

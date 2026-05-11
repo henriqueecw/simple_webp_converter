@@ -16,9 +16,15 @@ export interface ImageSequence {
   baseName: string
   images: ImageFile[]
   isSequence: boolean
+  isVideo: boolean
   missingFrames: number[]
   totalOriginalSize: number
   totalConvertedSize: number
+  videoBlob?: Blob | null
+  videoStatus?: 'pending' | 'converting' | 'done' | 'error'
+  videoError?: string
+  videoProgress?: number
+  videoProgressMessage?: string
 }
 
 // Pattern to extract frame number from filename
@@ -143,6 +149,7 @@ export function detectSequences(files: File[]): ImageSequence[] {
           baseName: subGroups.length > 1 ? `${baseName} (Part ${i + 1})` : baseName,
           images: group.sort((a, b) => (a.frameNumber || 0) - (b.frameNumber || 0)),
           isSequence: true,
+          isVideo: false,
           missingFrames,
           totalOriginalSize: group.reduce((sum, img) => sum + img.originalSize, 0),
           totalConvertedSize: 0
@@ -156,6 +163,7 @@ export function detectSequences(files: File[]): ImageSequence[] {
           baseName: img.baseName,
           images: [img],
           isSequence: false,
+          isVideo: false,
           missingFrames: [],
           totalOriginalSize: img.originalSize,
           totalConvertedSize: 0

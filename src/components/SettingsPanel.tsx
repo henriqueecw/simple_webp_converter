@@ -7,8 +7,8 @@ import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
-import { HelpCircle, Settings2, RotateCcw, Image, Globe, Sparkles, Zap, ChevronDown, ArrowLeftRight, ArrowUpDown, Maximize2 } from 'lucide-react'
-import { ConversionSettings, DEFAULT_SETTINGS, DEFAULT_RESIZE, QualityPreset, ResizeMode, ResizeSettings, applyPreset } from '@/lib/converter'
+import { HelpCircle, Settings2, RotateCcw, Image, Globe, Sparkles, Zap, ChevronDown, ArrowLeftRight, ArrowUpDown, Maximize2, Film, Images } from 'lucide-react'
+import { ConversionSettings, DEFAULT_SETTINGS, DEFAULT_RESIZE, QualityPreset, ResizeMode, ResizeSettings, VideoOutputFormat, applyPreset } from '@/lib/converter'
 import en from '@/i18n/en.json'
 
 interface SettingsPanelProps {
@@ -382,7 +382,8 @@ export function SettingsPanel({ settings, onChange, disabled }: SettingsPanelPro
     settings.lossless === DEFAULT_SETTINGS.lossless &&
     settings.sharpen === DEFAULT_SETTINGS.sharpen &&
     settings.denoise === DEFAULT_SETTINGS.denoise &&
-    settings.preset === DEFAULT_SETTINGS.preset
+    settings.preset === DEFAULT_SETTINGS.preset &&
+    settings.videoOutputFormat === DEFAULT_SETTINGS.videoOutputFormat
 
   const handleReset = () => {
     onChange(DEFAULT_SETTINGS)
@@ -498,6 +499,61 @@ export function SettingsPanel({ settings, onChange, disabled }: SettingsPanelPro
               disabled={disabled}
               recommended
             />
+          </div>
+        </div>
+
+        {/* Video Output Format */}
+        <div className="space-y-3 pt-2 border-t border-border/30">
+          <div className="flex items-center gap-2">
+            <Label className="text-sm font-medium">
+              Video Output
+            </Label>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <HelpCircle className="w-3.5 h-3.5 text-muted-foreground cursor-help hover:text-foreground transition-colors" />
+              </TooltipTrigger>
+              <TooltipContent side="right" className="max-w-[220px]">
+                <p className="text-xs">Choose how video files (MOV, MP4, etc.) are converted. WebM preserves alpha with good compression. Image Sequence extracts frames as WebP.</p>
+              </TooltipContent>
+            </Tooltip>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              onClick={() => onChange({ ...settings, videoOutputFormat: 'webm' as VideoOutputFormat })}
+              disabled={disabled}
+              className={`
+                flex items-center gap-2 px-3 py-2 rounded-lg border transition-all text-left
+                ${settings.videoOutputFormat === 'webm'
+                  ? 'border-primary bg-primary/10 text-primary'
+                  : 'border-border/50 hover:border-primary/50 hover:bg-muted/50 text-muted-foreground hover:text-foreground'
+                }
+                ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}
+              `}
+            >
+              <Film className="w-4 h-4 flex-shrink-0" />
+              <div>
+                <span className="text-xs font-medium block">WebM</span>
+                <span className="text-[10px] opacity-70">Alpha + compression</span>
+              </div>
+            </button>
+            <button
+              onClick={() => onChange({ ...settings, videoOutputFormat: 'image-sequence' as VideoOutputFormat })}
+              disabled={disabled}
+              className={`
+                flex items-center gap-2 px-3 py-2 rounded-lg border transition-all text-left
+                ${settings.videoOutputFormat === 'image-sequence'
+                  ? 'border-primary bg-primary/10 text-primary'
+                  : 'border-border/50 hover:border-primary/50 hover:bg-muted/50 text-muted-foreground hover:text-foreground'
+                }
+                ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}
+              `}
+            >
+              <Images className="w-4 h-4 flex-shrink-0" />
+              <div>
+                <span className="text-xs font-medium block">Sequence</span>
+                <span className="text-[10px] opacity-70">WebP frames</span>
+              </div>
+            </button>
           </div>
         </div>
 

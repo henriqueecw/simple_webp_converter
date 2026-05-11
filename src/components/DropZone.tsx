@@ -1,6 +1,7 @@
 import { useCallback, useState, useRef } from 'react'
 import { Upload, ImageIcon, FolderOpen } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { isVideoFile } from '@/lib/video-converter'
 import en from '@/i18n/en.json'
 
 interface DropZoneProps {
@@ -10,13 +11,20 @@ interface DropZoneProps {
 
 const ACCEPTED_TYPES = ['image/png', 'image/jpeg', 'image/jpg', 'image/gif', 'image/bmp', 'image/tiff', 'image/webp']
 const ACCEPTED_EXTENSIONS = ['.png', '.jpg', '.jpeg', '.gif', '.bmp', '.tiff', '.tif', '.webp']
+const VIDEO_TYPES = ['video/quicktime', 'video/mp4', 'video/x-msvideo', 'video/x-matroska', 'video/webm']
+const VIDEO_EXTENSIONS = ['.mov', '.mp4', '.avi', '.mkv', '.webm', '.mxf']
 
-// Check if file is an accepted image type
-function isAcceptedImage(file: File): boolean {
+function isAcceptedFile(file: File): boolean {
   if (ACCEPTED_TYPES.includes(file.type)) return true
-  // Fallback to extension check for files without proper MIME type
+  if (VIDEO_TYPES.includes(file.type)) return true
+  if (isVideoFile(file)) return true
   const ext = '.' + file.name.split('.').pop()?.toLowerCase()
-  return ACCEPTED_EXTENSIONS.includes(ext)
+  return ACCEPTED_EXTENSIONS.includes(ext) || VIDEO_EXTENSIONS.includes(ext)
+}
+
+// Keep old name for compatibility
+function isAcceptedImage(file: File): boolean {
+  return isAcceptedFile(file)
 }
 
 // Recursively read all files from a directory entry
@@ -186,7 +194,7 @@ export function DropZone({ onFilesSelected, disabled }: DropZoneProps) {
         ref={fileInputRef}
         type="file"
         multiple
-        accept={ACCEPTED_TYPES.join(',')}
+        accept={[...ACCEPTED_TYPES, ...VIDEO_TYPES, ...VIDEO_EXTENSIONS].join(',')}
         onChange={handleFileInput}
         disabled={disabled || isProcessing}
         className="hidden"

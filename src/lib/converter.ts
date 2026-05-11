@@ -1,5 +1,6 @@
 export type QualityPreset = 'custom' | 'photo' | 'web' | 'crisp' | 'webflowLike'
 export type ResizeMode = 'percentage' | 'width' | 'height' | 'exact'
+export type VideoOutputFormat = 'image-sequence' | 'webm'
 
 export interface ResizeSettings {
   mode: ResizeMode
@@ -15,6 +16,7 @@ export interface ConversionSettings {
   sharpen: number      // 0-100 (sharpening strength)
   denoise: number      // 0-100 (noise reduction before compression)
   preset: QualityPreset
+  videoOutputFormat: VideoOutputFormat
 }
 
 export const DEFAULT_RESIZE: ResizeSettings = {
@@ -30,7 +32,8 @@ export const DEFAULT_SETTINGS: ConversionSettings = {
   lossless: false,
   sharpen: 0,
   denoise: 0,
-  preset: 'custom'
+  preset: 'custom',
+  videoOutputFormat: 'webm'
 }
 
 export const PRESETS: Record<QualityPreset, Partial<ConversionSettings>> = {

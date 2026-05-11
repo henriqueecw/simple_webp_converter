@@ -22,21 +22,29 @@ export function ImageList({
   onClear
 }: ImageListProps) {
   const totalImages = sequences.reduce((sum, seq) => sum + seq.images.length, 0)
+  const totalVideos = sequences.filter(s => s.isVideo).length
   const completedImages = sequences.reduce(
     (sum, seq) => sum + seq.images.filter(img => img.status === 'done').length,
     0
   )
-  const allComplete = totalImages > 0 && completedImages === totalImages
+  const completedVideos = sequences.filter(s => s.isVideo && s.videoStatus === 'done').length
+  const allImagesDone = totalImages === 0 || completedImages === totalImages
+  const allVideosDone = totalVideos === 0 || completedVideos === totalVideos
+  const allComplete = (totalImages > 0 || totalVideos > 0) && allImagesDone && allVideosDone
   
   const totalOriginal = sequences.reduce(
-    (sum, seq) => sum + seq.images.reduce((s, img) => s + img.originalSize, 0),
+    (sum, seq) => sum + (seq.isVideo ? seq.totalOriginalSize : seq.images.reduce((s, img) => s + img.originalSize, 0)),
     0
   )
   const totalConverted = sequences.reduce(
-    (sum, seq) => sum + seq.images.reduce((s, img) => s + (img.convertedSize || 0), 0),
+    (sum, seq) => sum + (
+      seq.isVideo && seq.videoBlob
+        ? seq.videoBlob.size
+        : seq.images.reduce((s, img) => s + (img.convertedSize || 0), 0)
+    ),
     0
   )
-  const totalReduction = allComplete ? getPercentageReduction(totalOriginal, totalConverted) : 0
+  const totalReduction = allComplete && totalOriginal > 0 ? getPercentageReduction(totalOriginal, totalConverted) : 0
 
   if (sequences.length === 0) {
     return null
@@ -77,11 +85,19 @@ export function ImageList({
         {/* Summary stats */}
         {allComplete && (
           <div className="flex items-center gap-4 mt-2 text-sm text-muted-foreground">
-            <span>{totalImages} {en.results.images}</span>
+            <span>
+              {totalImages > 0 && `${totalImages} ${en.results.images}`}
+              {totalImages > 0 && totalVideos > 0 && ', '}
+              {totalVideos > 0 && `${totalVideos} video${totalVideos > 1 ? 's' : ''}`}
+            </span>
             <span>•</span>
             <span>{formatBytes(totalOriginal)} → {formatBytes(totalConverted)}</span>
-            <span>•</span>
-            <span className="text-primary font-medium">-{totalReduction}%</span>
+            {totalReduction > 0 && (
+              <>
+                <span>•</span>
+                <span className="text-primary font-medium">-{totalReduction}%</span>
+              </>
+            )}
           </div>
         )}
       </CardHeader>

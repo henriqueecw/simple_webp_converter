@@ -4,10 +4,10 @@
     "subtitle": "Convert your images to WebP format with optimal compression"
   },
   "dropzone": {
-    "title": "Drop your images here",
+    "title": "Drop your files here",
     "subtitle": "or click to browse",
-    "hint": "Supports PNG, JPG, JPEG, GIF, BMP, TIFF",
-    "processing": "Processing images..."
+    "hint": "Images: PNG, JPG, GIF, BMP, TIFF | Video: MOV, MP4, AVI, MKV, WebM",
+    "processing": "Processing files..."
   },
   "settings": {
     "title": "Conversion Settings",
